@@ -1,0 +1,17 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro body(case) -%}
+{%- for command in case.input.commands -%}
+{%- set name = command.command -%}
+{%- if name == "new" -%}
+var stopwatch = Stopwatch.new()
+{%- elif "expected" not in command -%}
+stopwatch.{{ name }}({{ command.by | wren if "by" in command }})
+{%- else -%}
+{%- set error = command.expected.error if command.expected is mapping -%}
+{{ macros.expect({"expected": command.expected, "expect_error": error, "error_msg": error}, "stopwatch." ~ name ~ "()") }}
+{%- endif %}
+{% endfor -%}
+{%- endmacro -%}
+
+{{ macros.suite(body=body, imports="Stopwatch", title="Split Second Stopwatch") }}

@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.isPangram({{ case.input.sentence | wren }})
+{%- endmacro -%}
+
+{{ macros.suite(call) }}

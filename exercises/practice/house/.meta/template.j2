@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.recite({{ case.input.startVerse }}, {{ case.input.endVerse }})
+{%- endmacro -%}
+
+{{ macros.suite(call, expected_var=true) }}

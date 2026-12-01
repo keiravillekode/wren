@@ -110,8 +110,25 @@ class %{PascalSlug} {
 __STUB_WREN__
 
 ############################################################
-sed -e "s/%{slug}/${slug}/g" \
-    -e "s/%{PascalSlug}/${pascal}/g" <<'__SPEC_WREN__' > "${exDir}/${slug}.spec.wren"
+specDir=$(bin/configlet info -o -v d | sed -n "s/^Using cached 'problem-specifications' dir: //p")
+canonData="${specDir}/exercises/${slug}/canonical-data.json"
+
+if [[ -f "${canonData}" ]]; then
+    # Generate the spec from the canonical data with a starter template,
+    # which assumes a static method per property, taking the inputs in order.
+    cat <<'__TEMPLATE_J2__' > "${exDir}/.meta/template.j2"
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.{{ case.property }}({{ case.input.values() | map("wren") | join(", ") }})
+{%- endmacro -%}
+
+{{ macros.suite(call) }}
+__TEMPLATE_J2__
+    bin/generate_tests "${slug}"
+else
+    sed -e "s/%{slug}/${slug}/g" \
+        -e "s/%{PascalSlug}/${pascal}/g" <<'__SPEC_WREN__' > "${exDir}/${slug}.spec.wren"
 import "./%{slug}" for %{PascalSlug}
 import "wren-testie/testie" for Testie, Expect
 
@@ -130,22 +147,9 @@ Testie.test("%{PascalSlug}") { |do, skip|
     Expect.value(actual).toEqual(expected)
   }
 }
-__SPEC_WREN__
 
-# throw the canonical data into the spec
-specDir=${XDG_CACHE_DIR:-${HOME}/.cache}/exercism/configlet/problem-specifications
-canonData="${specDir}/exercises/${slug}/canonical-data.json"
-if [[ -f "${canonData}" ]]; then
-    {
-        echo
-        echo "// canonical data"
-        cat "${canonData}" 
-    } >> "${exDir}/${slug}.spec.wren"
-else
-    {
-        echo
-        echo "// no canonical data for ${slug}"
-    } >> "${exDir}/${slug}.spec.wren"
+// no canonical data for %{slug}
+__SPEC_WREN__
 fi
 
 ############################################################

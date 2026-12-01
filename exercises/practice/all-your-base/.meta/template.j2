@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.rebase({{ case.input.inputBase }}, {{ case.input.digits | wren }}, {{ case.input.outputBase }})
+{%- endmacro -%}
+
+{{ macros.suite(call, title=class_name ~ ".rebase()") }}

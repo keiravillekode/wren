@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.recite({{ case.input.startBottles }}, {{ case.input.takeDown }})
+{%- endmacro -%}
+
+{{ macros.suite(call, expected_var=true, full_names=true, title=class_name ~ ".recite()") }}

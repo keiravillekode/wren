@@ -1,0 +1,16 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var matrix = Matrix.new({{ macros.list(case.input.matrix) }})
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+matrix.saddlePoints()
+{%- endmacro -%}
+
+{#- The canonical data lists saddle points in no particular order; the solution returns them row by row. #}
+{%- macro expected(case) -%}
+{{ macros.value(case.expected | sort(attribute="row,column")) }}
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars, expected=expected, expected_var=true, imports="Matrix") }}

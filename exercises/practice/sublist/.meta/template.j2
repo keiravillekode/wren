@@ -1,0 +1,12 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var listOne = {{ case.input.listOne | wren }}
+var listTwo = {{ case.input.listTwo | wren }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.sublist(listOne, listTwo)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}

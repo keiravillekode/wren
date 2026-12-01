@@ -1,0 +1,15 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+{{ macros.list_var("message", case.input.message, raw=true) }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.{{ case.property }}(message)
+{%- endmacro -%}
+
+{%- macro expected(case) -%}
+{{ macros.list(case.expected, raw=true) }}
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars, expected=expected, expected_var=true, full_names=true) }}

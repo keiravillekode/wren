@@ -10,8 +10,10 @@ Firstly, thanks for helping to improve the track.
 
 - Use the `bin/create-exercise` script to bootstrap the new exercise.
 
-- Edit the exercise's spec file: the canonical tests have been put there for reference.
-    - If any of the canonical tests don't apply for wren, update the [`.meta/tests.toml`][tests-toml] file to exclude them
+- If the exercise has canonical data, its spec file is generated from the starter template `.meta/template.j2` (see [Test generator](#test-generator)).
+  Edit the template so the tests call the solution the way you want, then run `bin/generate_tests <exercise_slug>`.
+    - If any of the canonical tests don't apply for wren, update the [`.meta/tests.toml`][tests-toml] file to exclude them, and regenerate.
+    - If there is no canonical data, edit the placeholder spec file by hand.
 
 - Create the `.meta/proof.ci.wren` solution file that proves the exercise can be solved.
     - Use `scripts/ci $exercise_slug` to validate your proof.
@@ -53,6 +55,33 @@ Firstly, thanks for helping to improve the track.
 
 - Run a final validation check: `bin/configlet lint`
 
+## Test generator
+
+Spec files of exercises with a `.meta/template.j2` are generated from the problem-specifications canonical data,
+filtered by `.meta/tests.toml`. Edit the template rather than the spec file, then regenerate.
+
+The generator needs Python 3.11+ and [Jinja][jinja] (`pip install jinja2`).
+It reads, offline, the canonical data that `bin/configlet` caches (the directory reported by `bin/configlet info -o -v d`);
+if there is no cache yet, run `bin/configlet sync` once to create it.
+
+```bash
+bin/generate_tests                  # regenerate every exercise that has a template
+bin/generate_tests pangram matrix   # regenerate some exercises
+bin/generate_tests --check          # show differences, without writing; fails if any spec file is out of date
+```
+
+Templates import the shared macros in `bin/generator_macros.j2`, whose comments describe the options.
+Most templates define a `call` macro and pass it to `macros.suite`, for example:
+
+- `exercises/practice/pangram/.meta/template.j2`: a single assertion per test
+- `exercises/practice/game-of-life/.meta/template.j2`: declares variables before the assertion
+- `exercises/practice/palindrome-products/.meta/template.j2`: writes the whole test body
+
+Track-specific tests not in the canonical data go in `.meta/additional-test-cases.json`
+(`{"cases": [...]}`, with the same keys as canonical cases); they are added after the canonical tests.
+
+When the canonical data changes, `bin/configlet sync --tests` updates `.meta/tests.toml`; then run `bin/generate_tests`.
+
 ## Other contributions?
 
 Please [use the forum][forum] to start about a conversation about how you wish to add your efforts.
@@ -64,3 +93,4 @@ Please [use the forum][forum] to start about a conversation about how you wish t
 [tests-toml]: https://exercism.org/docs/building/tracks/practice-exercises#h-file-meta-tests-toml
 [instr-append]: https://exercism.org/docs/building/tracks/practice-exercises#h-file-docs-instructions-append-md
 [forum]: https://forum.exercism.org/c/programming/wren/123
+[jinja]: https://jinja.palletsprojects.com/

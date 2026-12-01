@@ -1,0 +1,16 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- set months = ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"] -%}
+
+{%- macro call(case) -%}
+{%- set input = case.input -%}
+{{ class_name }}.date("the {{ input.week }} {{ input.dayofweek }} of {{ months[input.month - 1] }} {{ input.year }}")
+{%- endmacro -%}
+
+{%- macro expected(case) -%}
+{%- set year, month, day = case.expected.split("-") | map("int") -%}
+"{{ months[month - 1] }} {{ day }}, {{ year }}"
+{%- endmacro -%}
+
+{{ macros.suite(call, expected=expected) }}

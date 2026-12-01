@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.plants({{ case.input.diagram | wren }}, {{ case.input.student | wren }})
+{%- endmacro -%}
+
+{{ macros.suite(call, full_names=true) }}

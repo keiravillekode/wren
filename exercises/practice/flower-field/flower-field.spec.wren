@@ -2,152 +2,160 @@ import "./flower-field" for FlowerField
 import "wren-testie/testie" for Testie, Expect
 
 Testie.test("FlowerField") { |do, skip|
-  do.test("handles no rows") {
-    Expect.value(FlowerField.annotate([])).toEqual([])
+  do.test("no rows") {
+    var garden = []
+    var expected = []
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles no columns") {
-    Expect.value(FlowerField.annotate([""])).toEqual([""])
+  skip.test("no columns") {
+    var garden = [
+      "",
+    ]
+    var expected = [
+      "",
+    ]
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles no flowers") {
-    var input = [
+  skip.test("no flowers") {
+    var garden = [
       "   ",
       "   ",
-      "   "
+      "   ",
     ]
     var expected = [
       "   ",
       "   ",
-      "   "
+      "   ",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles garden full of flowers") {
-    var input = [
+  skip.test("garden full of flowers") {
+    var garden = [
       "***",
       "***",
-      "***"
+      "***",
     ]
     var expected = [
       "***",
       "***",
-      "***"
+      "***",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles flower surrounded by spaces") {
-    var input = [
+  skip.test("flower surrounded by spaces") {
+    var garden = [
       "   ",
       " * ",
-      "   "
+      "   ",
     ]
     var expected = [
       "111",
       "1*1",
-      "111"
+      "111",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles space surrounded by flowers") {
-    var input = [
+  skip.test("space surrounded by flowers") {
+    var garden = [
       "***",
       "* *",
-      "***"
+      "***",
     ]
     var expected = [
       "***",
       "*8*",
-      "***"
+      "***",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles horizontal line") {
-    var input = [
-      " * * "
+  skip.test("horizontal line") {
+    var garden = [
+      " * * ",
     ]
     var expected = [
-      "1*2*1"
+      "1*2*1",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles horizontal line, flowers at edges") {
-    var input = [
-      "*   *"
+  skip.test("horizontal line, flowers at edges") {
+    var garden = [
+      "*   *",
     ]
     var expected = [
-      "*1 1*"
+      "*1 1*",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles vertical line") {
-    var input = [
+  skip.test("vertical line") {
+    var garden = [
       " ",
       "*",
       " ",
       "*",
-      " "
+      " ",
     ]
     var expected = [
       "1",
       "*",
       "2",
       "*",
-      "1"
+      "1",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles vertical line, flowers at edges") {
-    var input = [
+  skip.test("vertical line, flowers at edges") {
+    var garden = [
       "*",
       " ",
       " ",
       " ",
-      "*"
+      "*",
     ]
     var expected = [
       "*",
       "1",
       " ",
       "1",
-      "*"
+      "*",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles cross") {
-    var input = [
+  skip.test("cross") {
+    var garden = [
       "  *  ",
       "  *  ",
       "*****",
       "  *  ",
-      "  *  "
+      "  *  ",
     ]
     var expected = [
       " 2*2 ",
       "25*52",
       "*****",
       "25*52",
-      " 2*2 "
+      " 2*2 ",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles large garden") {
-    var input = [
+  skip.test("large garden") {
+    var garden = [
       " *  * ",
       "  *   ",
       "    * ",
       "   * *",
       " *  * ",
-      "      "
+      "      ",
     ]
     var expected = [
       "1*22*1",
@@ -155,18 +163,18 @@ Testie.test("FlowerField") { |do, skip|
       " 123*2",
       "112*4*",
       "1*22*2",
-      "111111"
+      "111111",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 
-  skip.test("handles multiple adjacent flowers") {
-    var input = [
-      " ** "
+  skip.test("multiple adjacent flowers") {
+    var garden = [
+      " ** ",
     ]
     var expected = [
-      "1**1"
+      "1**1",
     ]
-    Expect.value(FlowerField.annotate(input)).toEqual(expected)
+    Expect.value(FlowerField.annotate(garden)).toEqual(expected)
   }
 }

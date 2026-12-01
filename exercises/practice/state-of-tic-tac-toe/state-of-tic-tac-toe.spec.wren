@@ -3,246 +3,275 @@ import "wren-testie/testie" for Testie, Expect
 
 Testie.test("StateOfTicTacToe") { |do, skip|
   do.test("Won games -> Finished game where X won via left column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XOO",
       "X  ",
-      "X  "
-    ])).toEqual("win")
+      "X  ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via middle column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "OXO",
       " X ",
-      " X "
-    ])).toEqual("win")
+      " X ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via right column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "OOX",
       "  X",
-      "  X"
-    ])).toEqual("win")
+      "  X",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via left column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "OXX",
       "OX ",
-      "O  "
-    ])).toEqual("win")
+      "O  ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via middle column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XOX",
       " OX",
-      " O "
-    ])).toEqual("win")
+      " O ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via right column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XXO",
       " XO",
-      "  O"
-    ])).toEqual("win")
+      "  O",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via top row victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XXX",
       "XOO",
-      "O  "
-    ])).toEqual("win")
+      "O  ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via middle row victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "O  ",
       "XXX",
-      " O "
-    ])).toEqual("win")
+      " O ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via bottom row victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       " OO",
       "O X",
-      "XXX"
-    ])).toEqual("win")
+      "XXX",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via top row victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "OOO",
       "XXO",
-      "XX "
-    ])).toEqual("win")
+      "XX ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via middle row victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XX ",
       "OOO",
-      "X  "
-    ])).toEqual("win")
+      "X  ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via bottom row victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XOX",
       " XX",
-      "OOO"
-    ])).toEqual("win")
+      "OOO",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via falling diagonal victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XOO",
       " X ",
-      "  X"
-    ])).toEqual("win")
+      "  X",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via rising diagonal victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "O X",
       "OX ",
-      "X  "
-    ])).toEqual("win")
+      "X  ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via falling diagonal victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "OXX",
       "OOX",
-      "X O"
-    ])).toEqual("win")
+      "X O",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where O won via rising diagonal victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "  O",
       " OX",
-      "OXX"
-    ])).toEqual("win")
+      "OXX",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via a row and a column victory") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XXX",
       "XOO",
-      "XOO"
-    ])).toEqual("win")
+      "XOO",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Won games -> Finished game where X won via two diagonal victories") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XOX",
       "OXO",
-      "XOX"
-    ])).toEqual("win")
+      "XOX",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("win")
   }
 
   skip.test("Drawn games -> Draw") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XOX",
       "XXO",
-      "OXO"
-    ])).toEqual("draw")
+      "OXO",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("draw")
   }
 
   skip.test("Drawn games -> Another draw") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "XXO",
       "OXX",
-      "XOO"
-    ])).toEqual("draw")
+      "XOO",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("draw")
   }
 
   skip.test("Ongoing games -> Ongoing game: one move in") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "   ",
       "X  ",
-      "   "
-    ])).toEqual("ongoing")
+      "   ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("ongoing")
   }
 
   skip.test("Ongoing games -> Ongoing game: two moves in") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "O  ",
       " X ",
-      "   "
-    ])).toEqual("ongoing")
+      "   ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("ongoing")
   }
 
   skip.test("Ongoing games -> Ongoing game: five moves in") {
-    Expect.value(StateOfTicTacToe.gamestate([
+    var board = [
       "X  ",
       " XO",
-      "OX "
-    ])).toEqual("ongoing")
+      "OX ",
+    ]
+    Expect.value(StateOfTicTacToe.gamestate(board)).toEqual("ongoing")
   }
 
   skip.test("Invalid boards -> Invalid board: X went twice") {
-    Expect.that {
-      StateOfTicTacToe.gamestate([
+    var board = [
       "XX ",
       "   ",
-      "   "
-    ])
+      "   ",
+    ]
+    Expect.that {
+      StateOfTicTacToe.gamestate(board)
     }.abortsWith("Wrong turn order: X went twice")
   }
 
   skip.test("Invalid boards -> Invalid board: O started") {
-    Expect.that {
-      StateOfTicTacToe.gamestate([
+    var board = [
       "OOX",
       "   ",
-      "   "
-    ])
+      "   ",
+    ]
+    Expect.that {
+      StateOfTicTacToe.gamestate(board)
     }.abortsWith("Wrong turn order: O started")
   }
 
   skip.test("Invalid boards -> Invalid board: X won and O kept playing") {
-    Expect.that {
-      StateOfTicTacToe.gamestate([
+    var board = [
       "XXX",
       "OOO",
-      "   "
-    ])
+      "   ",
+    ]
+    Expect.that {
+      StateOfTicTacToe.gamestate(board)
     }.abortsWith("Impossible board: game should have ended after the game was won")
   }
 
   skip.test("Invalid boards -> Invalid board: players kept playing after a win") {
-    Expect.that {
-      StateOfTicTacToe.gamestate([
+    var board = [
       "XXX",
       "OOO",
-      "XOX"
-    ])
+      "XOX",
+    ]
+    Expect.that {
+      StateOfTicTacToe.gamestate(board)
     }.abortsWith("Impossible board: game should have ended after the game was won")
   }
 
   skip.test("Invalid boards -> Invalid board: O kept playing after X wins") {
-    Expect.that {
-      StateOfTicTacToe.gamestate([
+    var board = [
       "OO ",
       "XXX",
-      " O "
-    ])
+      " O ",
+    ]
+    Expect.that {
+      StateOfTicTacToe.gamestate(board)
     }.abortsWith("Impossible board: game should have ended after the game was won")
   }
 
   skip.test("Invalid boards -> Invalid board: X kept playing after O wins") {
-    Expect.that {
-      StateOfTicTacToe.gamestate([
+    var board = [
       "XX ",
       "OOO",
-      " XX"
-    ])
+      " XX",
+    ]
+    Expect.that {
+      StateOfTicTacToe.gamestate(board)
     }.abortsWith("Impossible board: game should have ended after the game was won")
   }
 }

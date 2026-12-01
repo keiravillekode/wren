@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var string = {{ case.input.string | wren }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.{{ case.property }}(string, {{ case.input.index }})
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}

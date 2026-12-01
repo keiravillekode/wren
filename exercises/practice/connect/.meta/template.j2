@@ -1,0 +1,15 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+{{ macros.list_var("board", case.input.board) }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.new(board).winner
+{%- endmacro -%}
+
+{%- macro expected(case) -%}
+{{ (case.expected or none) | wren }}
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars, expected=expected) }}

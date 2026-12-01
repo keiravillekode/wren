@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var dominoes = {{ case.input.dominoes | wren }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.canChain(dominoes)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}

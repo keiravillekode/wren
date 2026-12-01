@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+
+"""Generate practice exercise spec files from problem-specifications canonical data.
+
+Usage:
+    bin/generate_tests                      # all exercises that have .meta/template.j2
+    bin/generate_tests pangram matrix       # just these exercises
+    bin/generate_tests --check              # exit 1 if any spec file is out of date
+
+The canonical data is read, offline, from the problem-specifications directory cached by configlet,
+as reported by `bin/configlet info -o -v d`.
+
+Each exercise has a Jinja template at `.meta/template.j2`, which usually starts with
+`{%- import "generator_macros.j2" as macros with context -%}` (see bin/generator_macros.j2).
+
+The template is rendered with:
+    cases         flattened list of included canonical test cases
+    grouped_cases the canonical case hierarchy, filtered to included cases
+    slug          the exercise slug, e.g. "all-your-base"
+    class_name    the PascalCase slug, e.g. "AllYourBase"
+    module        the solution module to import, e.g. "./all-your-base"
+
+Track-specific cases in an optional `.meta/additional-test-cases.json` ({"cases": [...]},
+same keys as canonical cases; uuid optional) are appended after the canonical cases.
+
+Each case has the canonical keys (description, property, input, expected, uuid) plus:
+    descriptions  descriptions of the enclosing groups and the case itself
+    expect_error  true when the expected value is {"error": ...}
+    error_msg     the expected error message, when expect_error
+"""
+
+import argparse
+import difflib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import tomllib
+
+import jinja2
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PRACTICE = ROOT / "exercises" / "practice"
+
+
+def problem_specs_dir() -> pathlib.Path:
+    """Return the problem-specifications directory cached by configlet, without updating it."""
+    configlet = ROOT / "bin" / "configlet"
+    if not configlet.is_file():
+        sys.exit("Could not find bin/configlet: run `bin/fetch-configlet` first")
+    info = subprocess.run([configlet, "info", "-o", "-v", "d"], cwd=ROOT, capture_output=True, text=True)
+    match = re.search(r"^Using cached 'problem-specifications' dir: (.+)$", info.stdout, re.MULTILINE)
+    if info.returncode != 0 or not match:
+        sys.exit(f"Could not find the cached problem-specifications with `bin/configlet info -o -v d`:\n"
+                 f"{info.stdout}{info.stderr}")
+    return pathlib.Path(match.group(1))
+
+
+def included_uuids(exercise: pathlib.Path) -> set[str]:
+    """Return UUIDs of test cases included by tests.toml (minus those reimplemented)."""
+    with open(exercise / ".meta" / "tests.toml", "rb") as f:
+        tests = tomllib.load(f)
+    included = {uuid for uuid, details in tests.items() if details.get("include", True)}
+    reimplemented = {tests[uuid]["reimplements"] for uuid in included if "reimplements" in tests[uuid]}
+    return included - reimplemented
+
+
+def annotate(case: dict, groups: list[str]) -> None:
+    """Add convenience keys to a test case, in place."""
+    case["descriptions"] = groups + [case["description"]]
+    expected = case.get("expected")
+    case["expect_error"] = isinstance(expected, dict) and "error" in expected
+    if case["expect_error"]:
+        case["error_msg"] = expected["error"]
+
+
+def filter_cases(cases: list[dict], included: set[str], groups: list[str], flat: list[dict]) -> list[dict]:
+    """Return the included cases of a canonical case list, keeping groups; collect leaves in `flat`."""
+    kept = []
+    for item in cases:
+        if "cases" in item:
+            children = filter_cases(item["cases"], included, groups + [item["description"]], flat)
+            if children:
+                kept.append({**item, "cases": children})
+        elif item["uuid"] in included:
+            annotate(item, groups)
+            flat.append(item)
+            kept.append(item)
+    return kept
+
+
+def pascal_case(name: str) -> str:
+    """Filter `pascal_case`: "all-your-base" or "all_your_base" -> "AllYourBase"."""
+    return "".join(word[:1].upper() + word[1:] for word in re.split(r"[-_ ]+", name) if word)
+
+
+def camel_case(name: str) -> str:
+    """Filter `camel_case`: "all-your-base" or "all_your_base" -> "allYourBase"."""
+    pascal = pascal_case(name)
+    return pascal[:1].lower() + pascal[1:]
+
+
+_ESCAPES = {"\\": "\\\\", '"': '\\"', "%": "\\%", "\n": "\\n", "\r": "\\r", "\t": "\\t", "\0": "\\0"}
+
+
+def to_wren(value) -> str:
+    """Filter `wren`: convert a JSON value to a Wren literal."""
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return '"' + "".join(_ESCAPES.get(ch, ch) for ch in value) + '"'
+    if isinstance(value, list):
+        return "[" + ", ".join(to_wren(v) for v in value) + "]"
+    if isinstance(value, dict):
+        return "{" + ", ".join(f"{to_wren(k)}: {to_wren(v)}" for k, v in value.items()) + "}"
+    raise TypeError(f"Cannot convert {type(value).__name__} to Wren: {value!r}")
+
+
+def jinja_env(exercise: pathlib.Path) -> jinja2.Environment:
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader([exercise / ".meta", ROOT / "bin"]),
+        undefined=jinja2.StrictUndefined,
+        keep_trailing_newline=True,
+    )
+    env.filters["wren"] = to_wren
+    env.filters["pascal_case"] = pascal_case
+    env.filters["camel_case"] = camel_case
+    return env
+
+
+def render(specs: pathlib.Path, exercise: pathlib.Path) -> tuple[pathlib.Path, str]:
+    """Return the spec file path and its generated contents."""
+    config = json.loads((exercise / ".meta" / "config.json").read_text())
+    canonical = json.loads((specs / "exercises" / exercise.name / "canonical-data.json").read_text())
+    flat: list[dict] = []
+    grouped = filter_cases(canonical["cases"], included_uuids(exercise), [], flat)
+    additional = exercise / ".meta" / "additional-test-cases.json"
+    if additional.is_file():
+        for case in json.loads(additional.read_text())["cases"]:
+            annotate(case, [])
+            flat.append(case)
+            grouped.append(case)
+    solution = config["files"]["solution"][0]
+    data = {
+        "cases": flat,
+        "grouped_cases": grouped,
+        "slug": exercise.name,
+        "class_name": pascal_case(exercise.name),
+        "module": "./" + solution.removesuffix(".wren"),
+    }
+    try:
+        out = jinja_env(exercise).get_template("template.j2").render(data)
+    except jinja2.TemplateError as e:
+        e.add_note(f"while rendering the template for {exercise.name}")
+        raise
+    return exercise / config["files"]["test"][0], out.strip() + "\n"
+
+
+def exercises_from_args(names: list[str]) -> list[pathlib.Path]:
+    if not names:
+        return sorted(p.parent.parent for p in PRACTICE.glob("*/.meta/template.j2"))
+    paths = []
+    for name in names:
+        path = PRACTICE / pathlib.Path(name).name
+        if not (path / ".meta" / "template.j2").is_file():
+            sys.exit(f"No template: {path / '.meta' / 'template.j2'}")
+        paths.append(path)
+    return paths
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="report out-of-date spec files instead of writing them")
+    parser.add_argument("exercises", nargs="*", help="exercise slugs (default: all with a template)")
+    args = parser.parse_args()
+
+    specs = problem_specs_dir()
+
+    stale = 0
+    for exercise in exercises_from_args(args.exercises):
+        spec_file, content = render(specs, exercise)
+        current = spec_file.read_text() if spec_file.exists() else ""
+        if content == current:
+            continue
+        if args.check:
+            stale += 1
+            rel = spec_file.relative_to(ROOT)
+            sys.stdout.writelines(difflib.unified_diff(
+                current.splitlines(keepends=True), content.splitlines(keepends=True),
+                f"a/{rel}", f"b/{rel}"))
+        else:
+            spec_file.write_text(content)
+            print(f"generated {spec_file.relative_to(ROOT)}")
+    if stale:
+        sys.exit(f"{stale} spec file(s) out of date: run bin/generate_tests")
+
+
+if __name__ == "__main__":
+    main()

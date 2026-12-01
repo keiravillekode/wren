@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+{{ macros.list_var("garden", case.input.garden) }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.annotate(garden)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars, expected_var=true) }}

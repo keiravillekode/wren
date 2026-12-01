@@ -3,10 +3,8 @@ import "wren-testie/testie" for Testie, Expect
 
 Testie.test("IntergalacticTransmission") { |do, skip|
   do.test("calculate transmit sequences -> empty message") {
-    var message = [
-    ]
-    var expected = [
-    ]
+    var message = []
+    var expected = []
     Expect.value(IntergalacticTransmission.transmitSequence(message)).toEqual(expected)
   }
 
@@ -204,10 +202,8 @@ Testie.test("IntergalacticTransmission") { |do, skip|
   }
 
   skip.test("decode received messages -> empty message") {
-    var message = [
-    ]
-    var expected = [
-    ]
+    var message = []
+    var expected = []
     Expect.value(IntergalacticTransmission.decodeMessage(message)).toEqual(expected)
   }
 

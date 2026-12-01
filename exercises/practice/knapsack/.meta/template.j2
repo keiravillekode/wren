@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+{{ macros.list_var("items", case.input["items"]) }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.maximumValue({{ case.input.maximumWeight }}, items)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}

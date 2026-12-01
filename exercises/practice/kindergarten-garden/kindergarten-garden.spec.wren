@@ -1,7 +1,7 @@
 import "./kindergarten-garden" for KindergartenGarden
 import "wren-testie/testie" for Testie, Expect
 
-Testie.test("kindergarten-garden.steps()") { |do, skip|
+Testie.test("KindergartenGarden") { |do, skip|
   do.test("partial garden -> garden with single student") {
     Expect.value(KindergartenGarden.plants("RC\nGG", "Alice")).toEqual(["radishes", "clover", "grass", "grass"])
   }

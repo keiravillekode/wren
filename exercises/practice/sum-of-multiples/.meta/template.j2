@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.sum({{ case.input.factors | wren }}, {{ case.input.limit }})
+{%- endmacro -%}
+
+{{ macros.suite(call) }}

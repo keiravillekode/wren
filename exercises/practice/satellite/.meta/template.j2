@@ -1,0 +1,31 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{#- A tree {"v", "l", "r"} as a multi-line Wren map {"data", "left", "right"}; {} is null. -#}
+{%- macro tree(node) -%}
+{%- if node -%}
+{
+  "data": {{ node.v | wren }},
+  "left": {{ tree(node.l) | indent(2) }},
+  "right": {{ tree(node.r) | indent(2) }}
+}
+{%- else -%}
+null
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.treeFromTraversals(preorder, inorder)
+{%- endmacro -%}
+
+{%- macro body(case) -%}
+var preorder = {{ case.input.preorder | wren }}
+var inorder = {{ case.input.inorder | wren }}
+{% if case.expect_error -%}
+{{ macros.expect(case, call(case)) }}
+{%- else -%}
+var tree = {{ call(case) }}
+Expect.value(tree.data).toEqual({{ tree(case.expected) }})
+{%- endif -%}
+{%- endmacro -%}
+
+{{ macros.suite(body=body) }}

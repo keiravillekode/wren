@@ -1,0 +1,8 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{%- set cage = case.input.cage -%}
+{{ class_name }}.combinations({{ cage.sum }}, {{ cage.size }}, {{ cage.exclude | wren }})
+{%- endmacro -%}
+
+{{ macros.suite(call, full_names=true) }}

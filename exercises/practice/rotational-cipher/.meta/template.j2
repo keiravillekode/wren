@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var phrase = {{ case.input.text | wren }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.rotate(phrase, {{ case.input.shiftKey }})
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}

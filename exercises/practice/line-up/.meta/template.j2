@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.format({{ case.input.name | wren }}, {{ case.input.number }})
+{%- endmacro -%}
+
+{{ macros.suite(call) }}

@@ -1,0 +1,7 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.rows({{ case.input.count }})
+{%- endmacro -%}
+
+{{ macros.suite(call, expected_var=true) }}

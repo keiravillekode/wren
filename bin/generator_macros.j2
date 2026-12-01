@@ -1,0 +1,117 @@
+{#- Shared macros for .meta/template.j2 files. Import with:
+        {%- import "generator_macros.j2" as macros with context -%}
+    so that the macros can use `module`, `class_name`, `cases` and `grouped_cases`.
+
+    The macros that take a per-case macro (call, vars, expected, body) call it with the case.
+    Bodies are written without indentation; `suite` indents them. -#}
+
+
+{#- A list literal with one element per line, or [] when empty.
+    raw: insert the elements as they are, rather than as Wren literals. -#}
+{%- macro list(items, raw=false) -%}
+{%- if items -%}
+[
+{%- for item in items %}
+  {{ item if raw else item | wren }},
+{%- endfor %}
+]
+{%- else -%}
+[]
+{%- endif -%}
+{%- endmacro -%}
+
+
+{#- A Wren literal; a non-empty list has one element per line. -#}
+{%- macro value(v) -%}
+{%- if v is sequence and v is not string and v is not mapping and v -%}
+{{ list(v) }}
+{%- else -%}
+{{ v | wren }}
+{%- endif -%}
+{%- endmacro -%}
+
+
+{#- `var name = [...]` with one element per line. -#}
+{%- macro list_var(name, items, raw=false) -%}
+var {{ name }} = {{ list(items, raw) }}
+{%- endmacro -%}
+
+
+{#- Assert that `call` returns `expected` (default: the case's expected value), or aborts with the
+    case's error message. -#}
+{%- macro expect(case, call, expected=none) -%}
+{%- if case.expect_error -%}
+Expect.that {
+  {{ call }}
+}.abortsWith({{ case.error_msg | wren }})
+{%- else -%}
+Expect.value({{ call }}).toEqual({{ expected if expected is not none else case.expected | wren }})
+{%- endif -%}
+{%- endmacro -%}
+
+
+{#- The imports and the opening of the Testie block. -#}
+{%- macro header(imports=class_name, title=class_name) -%}
+import "{{ module }}" for {{ imports }}
+import "wren-testie/testie" for Testie, Expect
+
+Testie.test({{ title | wren }}) { |do, skip|
+{%- endmacro -%}
+
+
+{#- A complete spec file. The first test runs, the rest are skipped.
+    call:         macro returning the expression under test
+    vars:         optional macro returning declarations to put before the assertion
+    expected:     optional macro returning the Wren expression to compare with
+    expected_var: declare `var expected = ...` (multi-line for lists) before the assertion
+    body:         optional macro returning the whole test body, replacing call/vars/expected
+    full_names:   name tests after their groups too, e.g. "group -> case"
+    describe:     put each top-level group of cases in a `do.describe` block
+    imports, title: for the header -#}
+{%- macro suite(call=none, vars=none, expected=none, expected_var=false, body=none,
+                full_names=false, describe=false, imports=class_name, title=class_name) -%}
+
+{%- macro test_body(case) -%}
+{%- if body -%}
+{{ body(case) }}
+{%- else -%}
+{%- if vars -%}
+{{ vars(case) }}
+{% endif -%}
+{%- set want = expected(case) if expected else value(case.expected) -%}
+{%- if expected_var and not case.expect_error -%}
+var expected = {{ want }}
+{{ expect(case, call(case), "expected") }}
+{%- else -%}
+{{ expect(case, call(case), want if expected else none) }}
+{%- endif -%}
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro test(case, first) -%}
+{{ "do" if first else "skip" }}.test({{ (case.descriptions | join(" -> ") if full_names else case.description) | wren }}) {
+{{ test_body(case) | trim | indent(2, first=true) }}
+}
+{%- endmacro -%}
+
+{{ header(imports, title) }}
+{%- set ns = namespace(first=true) %}
+{%- for item in (grouped_cases if describe else cases) %}
+{%- if not loop.first %}
+{% endif %}
+{%- if "cases" in item %}
+  do.describe({{ item.description | wren }}) {
+{%- for case in item.cases %}
+{%- if not loop.first %}
+{% endif %}
+{{ test(case, ns.first) | indent(4, first=true) }}
+{%- set ns.first = false %}
+{%- endfor %}
+  }
+{%- else %}
+{{ test(item, ns.first) | indent(2, first=true) }}
+{%- set ns.first = false %}
+{%- endif %}
+{%- endfor %}
+}
+{%- endmacro -%}

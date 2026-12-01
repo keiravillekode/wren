@@ -1,0 +1,17 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.{{ case.property }}({{ case.input.min }}, {{ case.input.max }})
+{%- endmacro -%}
+
+{%- macro body(case) -%}
+{%- if case.expect_error -%}
+{{ macros.expect(case, call(case)) }}
+{%- else -%}
+var result = {{ call(case) }}
+Expect.value(result.value).toEqual({{ case.expected.value | wren }})
+Expect.value(result.factors).toEqual({{ case.expected.factors | wren }})
+{%- endif -%}
+{%- endmacro -%}
+
+{{ macros.suite(body=body) }}

@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var guesses = {{ case.input.guesses | wren }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.guess({{ case.input.word | wren }}, guesses)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars, expected_var=true) }}

@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+{{ macros.list_var("rows", case.input.rows) }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.convert(rows)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}

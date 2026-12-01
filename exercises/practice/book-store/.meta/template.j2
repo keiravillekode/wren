@@ -1,0 +1,11 @@
+{%- import "generator_macros.j2" as macros with context -%}
+
+{%- macro vars(case) -%}
+var basket = {{ case.input.basket | wren }}
+{%- endmacro -%}
+
+{%- macro call(case) -%}
+{{ class_name }}.total(basket)
+{%- endmacro -%}
+
+{{ macros.suite(call, vars=vars) }}
