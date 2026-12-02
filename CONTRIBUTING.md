@@ -12,6 +12,11 @@ Firstly, thanks for helping to improve the track.
 
 - Edit the exercise's spec file: the canonical tests have been put there for reference.
     - If any of the canonical tests don't apply for wren, update the [`.meta/tests.toml`][tests-toml] file to exclude them
+    - Alternatively, generate the tests: write a `.meta/test_generator.py` with a `gen_case(case)` function (see the existing ones, and the helpers in `generators/lib.py`), then run `generators/generate.py $exercise_slug`.
+      The generator keeps the spec file's header up to the `Testie.test(` line and replaces the rest.
+      It reads the canonical data that configlet cached, so it works offline.
+      Put any track-specific tests in `.meta/additional-test-cases.json`.
+      Use `generators/generate.py --all` to regenerate every exercise that has a generator.
 
 - Create the `.meta/proof.ci.wren` solution file that proves the exercise can be solved.
     - Use `scripts/ci $exercise_slug` to validate your proof.

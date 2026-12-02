@@ -3,58 +3,27 @@ import "wren-testie/testie" for Testie, Expect
 
 Testie.test("Series") { |do, skip|
   do.test("slices of one from one") {
-    var expected = [
-      "1",
-    ]
-    Expect.value(Series.new("1").slices(1)).toEqual(expected)
+    Expect.value(Series.new("1").slices(1)).toEqual(["1"])
   }
 
   skip.test("slices of one from two") {
-    var expected = [
-      "1",
-      "2",
-    ]
-    Expect.value(Series.new("12").slices(1)).toEqual(expected)
+    Expect.value(Series.new("12").slices(1)).toEqual(["1", "2"])
   }
 
   skip.test("slices of two") {
-    var expected = [
-      "35",
-    ]
-    Expect.value(Series.new("35").slices(2)).toEqual(expected)
+    Expect.value(Series.new("35").slices(2)).toEqual(["35"])
   }
 
   skip.test("slices of two overlap") {
-    var expected = [
-      "91",
-      "14",
-      "42",
-    ]
-    Expect.value(Series.new("9142").slices(2)).toEqual(expected)
+    Expect.value(Series.new("9142").slices(2)).toEqual(["91", "14", "42"])
   }
 
   skip.test("slices can include duplicates") {
-    var expected = [
-      "777",
-      "777",
-      "777",
-      "777",
-    ]
-    Expect.value(Series.new("777777").slices(3)).toEqual(expected)
+    Expect.value(Series.new("777777").slices(3)).toEqual(["777", "777", "777", "777"])
   }
 
   skip.test("slices of a long series") {
-    var expected = [
-      "91849",
-      "18493",
-      "84939",
-      "49390",
-      "93904",
-      "39042",
-      "90424",
-      "04243",
-    ]
-    Expect.value(Series.new("918493904243").slices(5)).toEqual(expected)
+    Expect.value(Series.new("918493904243").slices(5)).toEqual(["91849", "18493", "84939", "49390", "93904", "39042", "90424", "04243"])
   }
 
   skip.test("slice length is too large") {
